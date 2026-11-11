@@ -4,7 +4,7 @@
 
 > **Status: v0.1.0, pre-1.0.** CI runs `terraform fmt`, `validate`, and `tflint` on every push, but this has never been through `terraform plan`/`apply` against a real Azure subscription. That proves syntax, not that it works. Reaching 1.0 needs a real plan-and-apply pass, which needs the operator (an Azure subscription, credentials, and someone watching the apply).
 
-A clean, production-ready Infrastructure as Code (IaC) template to deploy a standard Hub-and-Spoke network topology in Microsoft Azure using Terraform.
+A clean Infrastructure as Code (IaC) template to deploy a standard Hub-and-Spoke network topology in Microsoft Azure using Terraform.
 
 This repository provides the foundational network components, establishing isolated Spoke VNets connected via bidirectional VNet peering to a central Hub.
 
@@ -21,24 +21,24 @@ This repository provides the foundational network components, establishing isola
            └─────────────────┘       └─────────────────┘
 ```
 
-## 🚀 Features
+## Features
 
 - **Centralized Hub**: Dedicated Virtual Network for shared services (Firewall, DNS, Bastion)
 - **Isolated Spokes**: Two pre-configured Spoke VNets for workload segmentation
 - **Bidirectional Peering**: Automated Hub ↔ Spoke peerings with forwarded traffic enabled
-- **`allow_forwarded_traffic = true`**: Hub-routed traffic works out of the box
+- **`allow_forwarded_traffic = true`**: Hub-routed traffic works without extra peering settings
 - **Zero-Trust NSGs**: Pre-hardened, audit-ready subnet-level traffic controls on every spoke
 - **Centralized Private DNS Zones**: Private Endpoint DNS resolution for the hub and both spokes (each zone is linked to every VNet), with a DINE-policy-safe `lifecycle.ignore_changes` block so Terraform state doesn't fight Azure Policy remediation
 - **Clean variable structure**: Customize via `terraform.tfvars` without touching core logic
 
-## 🛠️ Prerequisites
+## Prerequisites
 
 - Terraform `>= 1.5.0`
 - Azure CLI (`az login`)
 - An active Azure Subscription
 - Contributor rights on the target Subscription or Resource Group
 
-## 📖 Usage
+## Usage
 
 **1. Clone the repository**
 
@@ -71,7 +71,7 @@ terraform plan
 terraform apply
 ```
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 .
@@ -84,7 +84,7 @@ terraform apply
 └── README.md
 ```
 
-## ⚠️ Known Limitations
+## Known Limitations
 
 This template deliberately keeps scope minimal:
 
@@ -93,7 +93,7 @@ This template deliberately keeps scope minimal:
 
 ---
 
-## 📖 Deep Dive
+## Write-up
 
 Read the full technical breakdown (Zero-Trust NSGs, DINE-policy bypass logic, centralized Private DNS):
 
@@ -103,7 +103,7 @@ Regulated environments (ISO 27001, NIS2, KRITIS) tend to hit the same three wall
 
 ---
 
-## 📄 License
+## License
 
 MIT. Free to use, modify, and distribute.
 
