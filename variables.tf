@@ -40,11 +40,13 @@ variable "tags" {
 }
 
 variable "spoke1_subnet_cidr" {
-  type    = list(string)
-  default = ["10.1.1.0/24"]
+  type        = list(string)
+  description = "Address prefixes for the default subnet in Spoke 1"
+  default     = ["10.1.1.0/24"]
 }
 
 variable "spoke2_subnet_cidr" {
-  type    = list(string)
-  default = ["10.2.1.0/24"]
+  type        = list(string)
+  description = "Address prefixes for the default subnet in Spoke 2"
+  default     = ["10.2.1.0/24"]
 }
