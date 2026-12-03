@@ -7,12 +7,9 @@ on:
     branches: ["main"]
 
 jobs:
-  terraform-checks:
-    name: "Terraform Quality & Security"
+  terraform-fmt:
+    name: "Terraform Format"
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform
 
     steps:
       - name: Checkout Repository
@@ -23,6 +20,24 @@ jobs:
 
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
+
+  terraform-checks:
+    name: "Terraform Quality (${{ matrix.dir }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [".", "examples/basic"]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Init
         run: terraform init -backend=false
@@ -36,10 +51,18 @@ jobs:
       - name: TFLint
         run: tflint --chdir=.
 
+  checkov:
+    name: "Checkov Security Scan"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
       - name: Checkov Security Scan
         uses: bridgecrewio/checkov-action@v12
         with:
-          directory: terraform
+          directory: .
           framework: terraform
           quiet: true
           hard_fail_on: HIGH,CRITICAL
