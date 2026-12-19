@@ -50,3 +50,38 @@ variable "spoke2_subnet_cidr" {
   description = "Address prefixes for the default subnet in Spoke 2"
   default     = ["10.2.1.0/24"]
 }
+
+variable "allow_vnet_inbound" {
+  type        = bool
+  description = "Keep the Allow-VNet-Inbound rule at priority 100 (0.2.x behaviour): every source covered by the VirtualNetwork service tag reaches the spoke subnets on every port. Set to false to replace it with an explicit load balancer probe allow and a Deny-VNet-Inbound rule, so that only the flows in inbound_allow_rules are admitted."
+  default     = true
+}
+
+variable "inbound_allow_rules" {
+  type = list(object({
+    name                       = string
+    priority                   = number
+    protocol                   = string
+    source_address_prefix      = string
+    destination_port_range     = string
+    destination_address_prefix = optional(string, "*")
+  }))
+  description = "Inbound allow rules for the spoke NSG. Priorities 101 to 4093 are free; 100 and 4094 to 4096 are used by the module. Only useful together with allow_vnet_inbound = false, otherwise the rule at priority 100 already admits all VNet traffic."
+  default     = []
+
+  validation {
+    condition     = alltrue([for r in var.inbound_allow_rules : r.priority >= 101 && r.priority <= 4093])
+    error_message = "inbound_allow_rules priorities must be between 101 and 4093."
+  }
+
+  validation {
+    condition     = length(distinct([for r in var.inbound_allow_rules : r.priority])) == length(var.inbound_allow_rules)
+    error_message = "inbound_allow_rules priorities must be unique."
+  }
+}
+
+variable "log_analytics_workspace_id" {
+  type        = string
+  description = "Resource ID of a Log Analytics workspace. When set, the module sends the NSG resource logs (NetworkSecurityGroupEvent, NetworkSecurityGroupRuleCounter) to it. Default null: no diagnostic setting."
+  default     = null
+}
