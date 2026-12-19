@@ -153,7 +153,7 @@ This template deliberately keeps scope minimal:
 - The NSG does not segment anything inside a spoke unless `allow_vnet_inbound = false` is set, and it has no outbound rules (see [NSG behaviour](#nsg-behaviour))
 - No flow logs
 - The two spokes are written out as individual resources; a third spoke means changing the module
-- The provider constraint is `azurerm ~> 3.0`. A migration to azurerm 4 is open
+- The provider constraint is `azurerm ~> 3.100.0`. A migration to azurerm 4 is open
 - `use_remote_gateways` is not set, so VPN/ExpressRoute traffic will not route through a Hub Gateway by default
 
 ---
